@@ -1,0 +1,15 @@
+{% extends 'form.html' %}
+{% set heading='Edit client' %}
+{% set subtitle='Update this client account, company details, login email and account access.' %}
+{% set back_url=url_for('clients') %}
+{% set submit_label='Save client changes' %}
+{% block crumb %}Edit client{% endblock %}
+{% block fields %}
+<div class="form-grid">
+  <div><label>Client name</label><input name="name" required value="{{ client.name }}"></div>
+  <div><label>Company name</label><input name="company" value="{{ client.company or '' }}"></div>
+  <div class="span-2"><label>Business email / login email</label><input name="email" type="email" required value="{{ client.email }}"></div>
+  <div class="span-2"><label>Change password (optional)</label><input name="password" type="password" minlength="10" placeholder="Leave blank to keep the current password"><small class="field-hint">If entered, the new password must contain at least 10 characters.</small></div>
+  <div class="span-2"><label class="member-option" style="display:flex;align-items:center;gap:10px;margin:0"><input type="checkbox" name="active" {% if client.active %}checked{% endif %} style="width:auto"><span><strong>Active client account</strong><small>Uncheck to suspend this client's login access.</small></span></label></div>
+</div>
+{% endblock %}

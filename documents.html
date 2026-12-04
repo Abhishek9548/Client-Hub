@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% from '_icons.html' import icon %}
+{% block crumb %}Files & documents{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Approved assets</div><h1>Files & documents</h1><p>Approved creatives are automatically archived here with their approval date, time and source.</p></div></div>
+<div class="metric-grid three">
+  <div class="metric-card"><div class="metric-top">Approved files <span class="metric-icon green-bg">{{ icon('check') }}</span></div><div class="metric-value">{{ items|length }}</div><div class="metric-note">Available in this workspace</div></div>
+  <div class="metric-card"><div class="metric-top">Client approved <span class="metric-icon blue-bg">{{ icon('check') }}</span></div><div class="metric-value">{{ items|selectattr('approval_method','equalto','Client Approved')|list|length }}</div><div class="metric-note">Explicit client approvals</div></div>
+  <div class="metric-card"><div class="metric-top">Auto approved <span class="metric-icon amber-bg">{{ icon('clock') }}</span></div><div class="metric-value">{{ items|selectattr('approval_method','equalto','Auto Approved')|list|length }}</div><div class="metric-note">Deadline passed without response</div></div>
+</div>
+{% if items %}
+<section class="panel table-panel"><div class="panel-heading"><div><h3>Approved content archive</h3><p>Every approved creative is listed once.</p></div><span class="count-pill">{{ items|length }} files</span></div><div class="table-wrap"><table><thead><tr><th>File</th><th>Client / project</th><th>Approval</th><th>Approved at (IST)</th><th>Document</th></tr></thead><tbody>
+{% for item in items %}<tr><td><strong>{{ item.title }}</strong><br><small>{{ item.original_filename or item.filename }} · {{ item.content_type }}</small></td><td>{{ item.project.client.company or item.project.client.name }}<br><small>{{ item.project.name }}</small></td><td><span class="status completed">{{ item.approval_method }}</span></td><td>{{ item.approved_at.strftime('%d %b %Y, %I:%M %p') }} IST</td><td><a class="btn secondary" href="{{ url_for('approval_media', item_id=item.content_approval_id) }}" target="_blank">View{{ icon('external') }}</a> <a class="btn secondary" href="{{ url_for('document_download', document_id=item.id) }}">Download{{ icon('download') }}</a></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% else %}<section class="panel empty-state"><div>{{ icon('documents') }}</div><strong>No approved files yet</strong><p>When a client approves content, or its approval deadline expires, it will appear here automatically.</p><a class="btn secondary" href="{{ url_for('approvals') }}">View content approvals</a></section>{% endif %}
+{% endblock %}

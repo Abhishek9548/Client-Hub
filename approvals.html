@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% from '_icons.html' import icon %}
+{% block crumb %}Content approvals{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Social content</div><h1>Content approvals</h1><p>Review Instagram content, share feedback, and track approval status.</p></div>{% if current_user.role != 'client' %}<a class="btn primary" href="{{ url_for('new_approval') }}">{{ icon('plus') }}Upload content</a>{% endif %}</div>
+<div class="metric-grid three">
+<div class="metric-card"><div class="metric-top">Awaiting review <span class="metric-icon amber-bg">{{ icon('clock') }}</span></div><div class="metric-value">{{ items|selectattr('status','equalto','Pending Approval')|list|length }}</div><div class="metric-note">Content waiting for client feedback</div></div>
+<div class="metric-card"><div class="metric-top">Approved <span class="metric-icon green-bg">{{ icon('check') }}</span></div><div class="metric-value">{{ items|selectattr('status','equalto','Approved')|list|length }}</div><div class="metric-note">Ready for scheduling or publishing</div></div>
+<div class="metric-card"><div class="metric-top">Changes requested <span class="metric-icon violet">{{ icon('refresh') }}</span></div><div class="metric-value">{{ items|selectattr('status','equalto','Changes Requested')|list|length }}</div><div class="metric-note">Needs an update from the team</div></div>
+</div>
+{% for item in items %}
+<section class="panel approval-card" id="approval-{{ item.id }}">
+<div class="approval-preview">
+{% set ext = item.filename.rsplit('.', 1)[-1].lower() %}
+{% if ext in ['mp4', 'mov', 'm4v', 'webm'] %}
+<video controls preload="metadata"><source src="{{ url_for('approval_media',item_id=item.id) }}">Your browser does not support video playback.</video>
+{% else %}
+<a href="{{ url_for('approval_media',item_id=item.id) }}" target="_blank"><img src="{{ url_for('approval_media',item_id=item.id) }}" alt="{{ item.title }}"></a>
+{% endif %}
+</div>
+<div class="approval-info">
+<div class="approval-title-row"><div><span class="type-pill">{{ item.content_type }}</span><h3>{{ item.title }}</h3></div><span class="status {{ item.status|lower|replace(' ','-') }}">{{ item.status }}</span></div>
+<p class="approval-meta">{{ item.project.name }} · {{ item.project.client.company or item.project.client.name }} · Uploaded {{ item.created_at.strftime('%d %b %Y') }} · <a class="text-link" href="{{ url_for('project_detail', project_id=item.project_id) }}#project-conversation">Open project conversation</a></p>
+{% if item.caption %}<div class="caption-box"><strong>Caption</strong><p>{{ item.caption }}</p></div>{% endif %}
+{% if item.approval_deadline %}<p class="approval-meta">Approval deadline: {{ item.approval_deadline.strftime('%d %b %Y, %I:%M %p') }} IST</p>{% endif %}
+{% if item.approved_at %}<p class="approval-meta">Approved {{ item.approved_at.strftime('%d %b %Y, %I:%M %p') }} IST · {{ item.approval_method or 'Approved' }}</p>{% endif %}
+{% if item.scheduled_date or item.scheduled_time %}<p class="approval-meta">Planned publish: {{ item.scheduled_date.strftime('%d %b %Y') if item.scheduled_date else 'Date not set' }}{% if item.scheduled_time %} at {{ item.scheduled_time.strftime('%I:%M %p') }} IST{% endif %}</p>{% endif %}
+{% if item.client_feedback %}<div class="feedback-box"><strong>Client feedback</strong><p>{{ item.client_feedback }}</p></div>{% endif %}
+{% if current_user.role == 'client' and item.status == 'Pending Approval' %}
+<form method="post" action="{{ url_for('approval_decision',item_id=item.id) }}" class="decision-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="feedback-{{ item.id }}">Feedback (optional)</label><textarea id="feedback-{{ item.id }}" name="feedback" rows="2" placeholder="Tell us what you’d like changed…"></textarea><div class="decision-actions"><button class="btn secondary" name="decision" value="Changes Requested">Request changes</button><button class="btn primary" name="decision" value="Approved">Approve content</button></div></form>
+{% endif %}
+</div></section>
+{% else %}
+<section class="panel empty-state"><div>{{ icon('approvals') }}</div><strong>No content submitted yet</strong><p>{% if current_user.role == 'client' %}Your team’s Instagram content will appear here for review.{% else %}Upload a Reel, Story, Post, or Carousel to send it to your client for approval.{% endif %}</p>{% if current_user.role != 'client' %}<a class="btn primary" href="{{ url_for('new_approval') }}">Upload first content</a>{% endif %}</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.env
+
+# Runtime data and uploads (persist on Render disk, not in Git)
+instance/
+private_uploads/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local/editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

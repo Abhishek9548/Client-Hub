@@ -1,0 +1,17 @@
+{% extends 'form.html' %}
+{% set heading='Create a project' %}
+{% set subtitle='Set up the project, connect it to a client and select the team members who will work on it.' %}
+{% set back_url=url_for('projects') %}
+{% set submit_label='Create project' %}
+{% block crumb %}New project{% endblock %}
+{% block fields %}
+<div class="form-grid">
+  <div class="span-2"><label>Project name</label><input name="name" required placeholder="e.g. Website redesign & development"></div>
+  <div><label>Client account</label><select name="client_id" required><option value="">Select a client</option>{% for c in clients %}<option value="{{ c.id }}" {% if selected_client_id == c.id %}selected{% endif %}>{{ c.company or c.name }} — {{ c.email }}</option>{% endfor %}</select></div>
+  <div><label>Service</label><select name="service"><option>Website Development</option><option>SEO</option><option>Social Media Marketing</option><option>Performance Marketing</option><option>Branding</option><option>AI Video Ads</option><option>Other</option></select></div>
+  <div class="span-2"><label>Select team members</label><div class="member-picker">{% for employee in employees %}<label class="member-option"><input type="checkbox" name="team_member_ids" value="{{ employee.id }}" {% if current_user.role == 'employee' and current_user.id == employee.id %}checked disabled{% endif %}><span><strong>{{ employee.name }}</strong><small>{{ employee.email }}</small></span></label>{% if current_user.role == 'employee' and current_user.id == employee.id %}<input type="hidden" name="team_member_ids" value="{{ employee.id }}">{% endif %}{% else %}<p class="field-hint">No active team members available.</p>{% endfor %}</div><small class="field-hint">Select one or multiple team members. You can change these assignments later using Edit Project.</small></div>
+  <div><label>Status</label><select name="status"><option>Planning</option><option>In Progress</option><option>In Review</option><option>On Hold</option><option>Completed</option></select></div>
+  <div><label>Initial progress (%)</label><input name="progress" type="number" min="0" max="100" value="0"></div>
+  <div><label>Target delivery date</label><input name="due_date" type="date"></div>
+</div>
+{% endblock %}

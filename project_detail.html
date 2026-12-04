@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% from '_icons.html' import icon %}
+{% block crumb %}Projects / {{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">{{ project.service }}</div><h1>{{ project.name }}</h1><p>{{ project.client.company or project.client.name }} · Created {{ project.created_at.strftime('%d %b %Y') }}</p></div><div class="project-heading-actions"><span class="status {{ project.status|lower|replace(' ','-') }}">{{ project.status }}</span>{% if current_user.role == 'admin' %}<a class="btn primary" href="{{ url_for('edit_project', project_id=project.id) }}">{{ icon('edit') }}Edit project</a><form method="post" action="{{ url_for('delete_project', project_id=project.id) }}" onsubmit="return confirm('Permanently delete this project and its related content, conversations, meetings and uploaded files? This cannot be undone.')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger btn-small" type="submit">Delete project</button></form>{% endif %}</div></div>
+<section class="panel">
+  <div class="panel-heading"><div><h3>Delivery progress</h3><p>Current project completion</p></div><strong class="large-percent">{{ project.progress }}%</strong></div>
+  <div class="progress-track large"><i style="width:{{ project.progress }}%"></i></div>
+  <div class="detail-grid"><div><small>Client</small><strong>{{ project.client.company or project.client.name }}</strong></div>{% if current_user.role != 'client' %}<div><small>Assigned team</small><strong>{% if project.members %}{{ project.members|map(attribute='name')|join(', ') }}{% elif project.owner and project.owner.role == 'employee' %}{{ project.owner.name }}{% else %}Not assigned{% endif %}</strong></div>{% endif %}<div><small>Target date</small><strong>{{ project.due_date.strftime('%d %b %Y') if project.due_date else 'Not set' }}</strong></div></div>
+</section>
+{% if current_user.role in ['admin','employee'] %}
+<section class="panel form-panel"><div class="panel-heading"><div><h3>Update project</h3><p>Changes are visible to the client in their portal.</p></div></div><form method="post" action="{{ url_for('update_project',project_id=project.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div><label>Status</label><select name="status">{% for s in ['Planning','In Progress','In Review','On Hold','Completed'] %}<option {{ 'selected' if project.status==s else '' }}>{{ s }}</option>{% endfor %}</select></div><div><label>Progress (%)</label><input type="number" name="progress" min="0" max="100" value="{{ project.progress }}"></div><button class="btn primary">Save update</button></form></section>
+{% endif %}
+{% if current_user.role in ['admin','employee'] %}<section class="panel"><div class="panel-heading"><div><h3>Project team</h3><p>This project can be shared with multiple team members. Admins can change these assignments using Edit project.</p></div><span class="count-pill">{{ project.members|length }} assigned</span></div>{% if project.members %}<div class="team-member-list">{% for member in project.members %}<div class="team-member-chip"><span class="avatar">{{ member.name[:1]|upper }}</span><span><strong>{{ member.name }}</strong><small>{{ member.email }}</small></span></div>{% endfor %}</div>{% else %}<div class="empty-state compact"><strong>No team members assigned</strong><p>An admin can assign one or more people from Team members.</p></div>{% endif %}</section>{% endif %}
+
+<section class="panel conversation-panel" id="project-conversation">
+  <div class="panel-heading"><div><h3>Project conversation</h3><p>Client suggestions and team replies stay together here. Upload the next video to this project to continue the same conversation.</p></div><span class="count-pill">{{ messages|length }} messages</span></div>
+  <div class="conversation-messages">
+    {% for message in messages %}
+    <article class="conversation-message {{ 'own-message' if message.sender_id == current_user.id else '' }}">
+      <div class="conversation-message-head"><strong>{{ message.sender.name }}</strong><span class="role-tag">{{ message.sender.role|capitalize }}</span><small>{{ message.created_at.strftime('%d %b %Y · %I:%M %p') }} IST</small></div>
+      <p>{{ message.message }}</p>
+      {% if message.content_approval %}<small class="message-context">Regarding: {{ message.content_approval.title }} · <a class="text-link" href="{{ url_for('approvals') }}#approval-{{ message.content_approval.id }}">View video in approvals</a></small>{% endif %}
+    </article>
+    {% else %}<div class="empty-state compact"><p>No messages yet. Client suggestions and team replies will appear here.</p></div>{% endfor %}
+  </div>
+  <form method="post" action="{{ url_for('project_message', project_id=project.id) }}" class="conversation-compose"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="project-message">Reply to this project conversation</label><textarea id="project-message" name="message" rows="3" maxlength="5000" required placeholder="Write a reply, update, or response to the client's suggestion…"></textarea><div class="form-actions"><button class="btn primary" type="submit">Send reply</button>{% if current_user.role in ['admin','employee'] %}<a class="btn secondary" href="{{ url_for('new_approval', project_id=project.id) }}">{{ icon('plus') }}Upload next video</a>{% endif %}</div></form>
+</section>
+{% endblock %}

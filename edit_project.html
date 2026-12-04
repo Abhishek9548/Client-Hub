@@ -1,0 +1,17 @@
+{% extends 'form.html' %}
+{% set heading='Edit project' %}
+{% set subtitle='Update project details and choose exactly which team members should have access to this project.' %}
+{% set back_url=url_for('project_detail', project_id=project.id) %}
+{% set submit_label='Save project changes' %}
+{% block crumb %}Edit {{ project.name }}{% endblock %}
+{% block fields %}
+<div class="form-grid">
+  <div class="span-2"><label>Project name</label><input name="name" required value="{{ project.name }}"></div>
+  <div><label>Client account</label><select name="client_id" required>{% for c in clients %}<option value="{{ c.id }}" {% if project.client_id == c.id %}selected{% endif %}>{{ c.company or c.name }} — {{ c.email }}</option>{% endfor %}</select></div>
+  <div><label>Service</label><select name="service">{% for service in ['Website Development','SEO','Social Media Marketing','Performance Marketing','Branding','AI Video Ads','Other'] %}<option {% if project.service == service %}selected{% endif %}>{{ service }}</option>{% endfor %}</select></div>
+  <div class="span-2"><label>Select team members</label><div class="member-picker">{% for employee in employees %}<label class="member-option"><input type="checkbox" name="team_member_ids" value="{{ employee.id }}" {% if employee in project.members %}checked{% endif %}><span><strong>{{ employee.name }}</strong><small>{{ employee.email }}</small></span></label>{% else %}<p class="field-hint">No active team members available.</p>{% endfor %}</div><small class="field-hint">Tick every team member who should be assigned. Untick a person to remove their access to this project. Multiple members can share one project.</small></div>
+  <div><label>Status</label><select name="status">{% for status in ['Planning','In Progress','In Review','On Hold','Completed'] %}<option {% if project.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></div>
+  <div><label>Progress (%)</label><input name="progress" type="number" min="0" max="100" value="{{ project.progress }}"></div>
+  <div><label>Target delivery date</label><input name="due_date" type="date" value="{{ project.due_date.isoformat() if project.due_date else '' }}"></div>
+</div>
+{% endblock %}

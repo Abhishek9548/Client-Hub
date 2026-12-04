@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% from '_icons.html' import icon %}
+{% block title %}Sign in · Parsonix Client Hub{% endblock %}
+{% block public %}
+<div class="login-page">
+  <div class="login-art">
+    <div class="login-brand"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-name">Parsonix<small>Client hub</small></span></div>
+    <div class="art-copy">
+      <h1>Your projects, approvals and invoices in one place.</h1>
+      <p>Follow delivery, sign off on content and talk to the Parsonix team without chasing email threads.</p>
+      <ul class="art-list">
+        <li>{{ icon('projects') }}<span><strong>See where every project stands</strong><small>Live progress and target dates</small></span></li>
+        <li>{{ icon('approvals') }}<span><strong>Approve content before it goes live</strong><small>Reels, posts and carousels, with feedback</small></span></li>
+        <li>{{ icon('invoices') }}<span><strong>Keep billing clear</strong><small>Every invoice and its status</small></span></li>
+      </ul>
+    </div>
+    <div class="login-foot">Parsonix Media, digital growth partner</div>
+  </div>
+  <div class="login-panel">
+    <div class="login-form-wrap">
+      <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-name">Parsonix<small>Client hub</small></span></div>
+      <h2>Sign in</h2>
+      <p class="muted">Use the email and password your Parsonix account manager gave you.</p>
+      {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}{% endwith %}
+      <form method="post" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@company.com" required autocomplete="username">
+        <label for="password">Password</label>
+        <div class="password-wrap"><input id="password" name="password" type="password" placeholder="Your password" required autocomplete="current-password"><button type="button" class="show-password" data-toggle-password>Show</button></div>
+        <div class="form-row"><label class="check"><input type="checkbox" name="remember"> Keep me signed in</label></div>
+        <button class="btn primary full">Sign in</button>
+      </form>
+      <p class="login-help">Forgot your password? Contact your account manager to reset it.</p>
+      <div class="login-security">{{ icon('shield') }}Each client sees only their own projects and billing.</div>
+    </div>
+    <div class="login-copyright">© {{ today.year }} Parsonix Media</div>
+  </div>
+</div>
+{% endblock %}

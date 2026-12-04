@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% from '_icons.html' import icon %}
+{% block crumb %}Team members{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">People and access</div><h1>Team members</h1><p>Manage employee access and assign one or more projects to each team member.</p></div>
+  <a class="btn primary" href="{{ url_for('new_employee') }}">{{ icon('plus') }}Add team member</a>
+</div>
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h3>Your team</h3><p>{{ employees|length }} employee accounts · Assign multiple projects to each person</p></div></div>
+  {% for e in employees %}
+  <article class="team-assignment-card">
+    <div class="team-assignment-person">
+      <span class="avatar">{{ e.name[:1]|upper }}</span>
+      <span><strong>{{ e.name }}</strong><small>{{ e.email }} · Joined {{ e.created_at.strftime('%d %b %Y') }}</small></span>
+      <span class="status active-status">{{ 'Active' if e.active else 'Inactive' }}</span>
+    </div>
+    <form method="post" action="{{ url_for('assign_employee_projects', employee_id=e.id) }}" class="team-project-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="team-project-select">
+        <label for="projects-{{ e.id }}">Assigned projects</label>
+        <select id="projects-{{ e.id }}" name="project_ids" multiple size="4">
+          {% for project in projects %}
+          <option value="{{ project.id }}" {% if e in project.members %}selected{% endif %}>{{ project.name }} — {{ project.client.company or project.client.name }}</option>
+          {% endfor %}
+        </select>
+        <small>Hold Ctrl (Windows) or Command (Mac) to select multiple projects. Saving replaces this member's project assignments.</small>
+      </div>
+      <button class="btn secondary" type="submit">Save project assignments</button>
+    </form>
+    <div class="assigned-project-chips">
+      {% for project in e.assigned_projects %}<span class="count-pill">{{ project.name }}</span>{% else %}<small>No projects assigned yet.</small>{% endfor %}
+    </div>
+  </article>
+  {% else %}
+  <div class="table-empty">No team members yet.</div>
+  {% endfor %}
+</section>
+{% endblock %}

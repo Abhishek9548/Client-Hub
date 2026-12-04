@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% from '_icons.html' import icon %}
+{% block crumb %}Meetings / Edit{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Schedule</div><h1>Edit meeting</h1><p>Update the client meeting details and invited team members.</p></div><a class="btn secondary" href="{{ url_for('meetings') }}">{{ icon('arrow-left') }}Back to meetings</a></div>
+<section class="panel form-panel"><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-grid">
+<div class="span-2"><label>Meeting title</label><input name="title" required maxlength="180" value="{{ meeting.title }}"></div>
+<div><label>Client (required)</label><select name="client_id" required><option value="">Select client</option>{% for c in clients %}<option value="{{ c.id }}" {% if meeting.client_id == c.id %}selected{% endif %}>{{ c.company or c.name }} — {{ c.name }}</option>{% endfor %}</select></div>
+<div><label>Related project</label><select name="project_id"><option value="">No specific project</option>{% for p in projects %}<option value="{{ p.id }}" {% if meeting.project_id == p.id %}selected{% endif %}>{{ p.name }} — {{ p.client.company or p.client.name }}</option>{% endfor %}</select></div>
+<div><label>Date and time (IST)</label><input type="datetime-local" name="meeting_at" value="{{ meeting.meeting_at.strftime('%Y-%m-%dT%H:%M') }}" required></div>
+<div><label>Duration (minutes)</label><input type="number" name="duration_minutes" min="5" max="600" value="{{ meeting.duration_minutes }}" required></div>
+<div class="span-2"><label>Invite team members</label><div class="member-picker">{% for e in employees %}<label class="member-option"><input type="checkbox" name="attendee_ids" value="{{ e.id }}" {% if e in meeting.attendees %}checked{% endif %}><span><strong>{{ e.name }}</strong><small>{{ e.email }}</small></span></label>{% endfor %}</div></div>
+<div><label>Meeting link (required)</label><input type="url" name="meeting_link" required value="{{ meeting.meeting_link or '' }}"></div><div><label>Location</label><input name="location" value="{{ meeting.location or '' }}"></div>
+<div class="span-2"><label>Agenda / notes</label><textarea name="agenda" rows="4">{{ meeting.agenda or '' }}</textarea></div>
+</div><div class="form-actions"><a class="btn secondary" href="{{ url_for('meetings') }}">Cancel</a><button class="btn primary" type="submit">Save meeting changes</button></div></form></section>
+{% endblock %}

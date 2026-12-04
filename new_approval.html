@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block crumb %}Content approvals / Upload{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Send content to your client</div><h1>Upload content</h1><p>Choose the Instagram format, attach the creative, and include the proposed caption.</p></div></div>
+<section class="panel form-panel approval-upload-panel"><form method="post" enctype="multipart/form-data" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-grid">
+<div class="span-2"><label>Project / Client</label><select name="project_id" required><option value="">Choose a project</option>{% for p in projects %}<option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }} — {{ p.client.company or p.client.name }}</option>{% endfor %}</select></div>
+<div><label>Content title</label><input name="title" required placeholder="e.g. Summer campaign launch"></div>
+<div><label>Instagram content type</label><select name="content_type" required><option value="">Choose content type</option><option>Reel</option><option>Story</option><option>Post</option><option>Carousel</option></select><small class="field-hint">Carousel is the correct spelling for a multi-slide post.</small></div>
+<div class="span-2"><label>Upload creative</label><input type="file" name="media" required accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm"><small class="field-hint">For Stories, you can upload either a photo or a video. Images: PNG, JPG, GIF, WEBP. Videos: MP4, MOV, M4V, WEBM.</small></div>
+<div class="span-2"><label>Caption / Post copy</label><textarea name="caption" rows="5" placeholder="Write the caption, hashtags, and call to action…"></textarea></div>
+<div class="span-2"><label>Client approval deadline (required)</label><input type="datetime-local" name="approval_deadline" required><small class="field-hint">India time (IST). If the client does not log in, open, or respond to the video before this deadline, it will automatically be approved and added to Files & Documents.</small></div>
+<div><label>Planned publish date (optional)</label><input type="date" name="scheduled_date"></div>
+<div><label>Planned posting time (optional)</label><input type="time" name="scheduled_time"><small class="field-hint">India time (IST). This is a planned time, not automatic Instagram publishing.</small></div>
+</div>
+<div class="form-actions"><a class="btn secondary" href="{{ url_for('approvals') }}">Cancel</a><button class="btn primary" type="submit">Upload & send for approval</button></div>
+</form></section>
+{% endblock %}
